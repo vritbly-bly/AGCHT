@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akshara Global PU College | Hall Ticket Generator</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- SheetJS (XLSX) for Excel/CSV Import & Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Inter & Merriweather for official certificate feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e3a8a',
+              900: '#0f2357',
+              950: '#091536',
+            },
+            gold: {
+              500: '#d97706',
+              600: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar for clean UI */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Hall Ticket Styling */
+    .hall-ticket-card {
+      background: #ffffff;
+      border: 2px solid #0f2357;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Subtle watermark in center of hall ticket */
+    .watermark-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.045;
+      z-index: 0;
+    }
+
+    /* Print Optimization Rules */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Hide all UI controls, navbars, modals, and toolbars */
+      .no-print {
+        display: none !important;
+      }
+
+      #print-area {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+
+      .hall-ticket-card {
+        box-shadow: none !important;
+        border: 1.5px solid #0f2357 !important;
+        margin-bottom: 0 !important;
+      }
+
+      /* 1 Ticket per A4 Page mode */
+      body.print-1-per-page .ticket-wrapper {
+        page-break-after: always;
+        break-after: page;
+        padding-top: 6mm;
+      }
+      body.print-1-per-page .ticket-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      /* 2 Tickets per A4 Page (Compact) mode */
+      body.print-2-per-page .ticket-wrapper {
+        margin-bottom: 6mm;
+      }
+      body.print-2-per-page .ticket-wrapper:nth-child(2n) {
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 0;
+      }
+      body.print-2-per-page .ticket-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      /* Compact adjustments when printing 2 per page */
+      body.print-2-per-page .hall-ticket-card {
+        padding: 10px 14px !important;
+      }
+      body.print-2-per-page .ticket-header-title {
+        font-size: 16px !important;
+      }
+      body.print-2-per-page .ticket-table th,
+      body.print-2-per-page .ticket-table td {
+        padding-top: 3px !important;
+        padding-bottom: 3px !important;
+        font-size: 11px !important;
+      }
+      body.print-2-per-page .ticket-instructions {
+        font-size: 9px !important;
+        line-height: 1.25 !important;
+        margin-top: 6px !important;
+      }
+      body.print-2-per-page .ticket-signatures {
+        margin-top: 14px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased print-2-per-page">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="no-print bg-navy-900 text-white shadow-lg border-b-4 border-amber-500 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div id="header-logo-container" class="w-12 h-12 rounded-full bg-white p-1 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
+          <!-- Official AG Logo SVG -->
+          <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#a3aab5" stroke-width="5"/>
+            <path d="M 94 14 A 86 86 0 0 0 42 168 L 55 151 A 65 65 0 0 1 36 112 L 73 112 L 73 181 A 86 86 0 0 0 94 185 Z M 73 41 L 73 91 L 36 91 A 65 65 0 0 1 73 41 Z" fill="#17357a"/>
+            <path d="M 106 14 L 106 185 A 86 86 0 0 0 185 100 L 185 91 L 136 91 L 136 112 L 163 112 A 65 65 0 0 1 127 161 L 127 40 A 65 65 0 0 1 157 68 L 177 56 A 86 86 0 0 0 106 14 Z" fill="#239339"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-lg sm:text-xl tracking-wide text-white leading-tight">
+            AKSHARA GLOBAL PU COLLEGE
+          </h1>
+          <p class="text-xs text-slate-300 flex items-center gap-1.5">
+            <span>Automated Examination Hall Ticket Portal</span>
+            <span class="hidden sm:inline text-amber-400">•</span>
+            <span class="hidden sm:inline text-amber-300 font-medium">PCMB & PCMC (Kannada / Sanskrit)</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button onclick="downloadSampleExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium border border-slate-600 transition cursor-pointer">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+          <span>Sample Excel (.xlsx)</span>
+        </button>
+        <button onclick="load100DemoStudents()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-navy-950 text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Load 100 Students (Demo)</span>
+        </button>
+        <button onclick="printAllTickets()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-md transition cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Print / Save PDF (<span id="header-count">0</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Controls (Hidden during Print) -->
+  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Step-by-Step Workflow Banner -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Step 1: Excel Upload & Student Entry -->
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-navy-800 bg-blue-50 px-2.5 py-1 rounded-md">
+              <span class="w-2 h-2 rounded-full bg-navy-800"></span> Step 1: Student Data
+            </span>
+            <button onclick="openAddStudentModal()" class="text-xs font-semibold text-navy-800 hover:text-amber-600 inline-flex items-center gap-1 cursor-pointer">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Add Single Student
+            </button>
+          </div>
+
+          <!-- Drag & Drop Upload Zone -->
+          <label id="drop-zone" for="excel-upload" class="mt-2 flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-slate-300 hover:border-navy-800 rounded-xl bg-slate-50 hover:bg-blue-50/40 transition cursor-pointer p-4 text-center">
+            <div class="w-10 h-10 rounded-full bg-navy-900/10 text-navy-900 flex items-center justify-center mb-2">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">Click to Upload Student Excel / CSV</p>
+            <p class="text-xs text-slate-500 mt-0.5">Supports .xlsx, .xls, .csv (100+ students supported)</p>
+            <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileUpload(event)" />
+          </label>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Required Columns: <strong class="text-slate-700">Reg No, Name, Combination, Second Language</strong></span>
+          <button onclick="clearAllStudents()" class="text-rose-600 hover:underline font-medium cursor-pointer">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Exam Header & Timetable Configuration -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">
+            <span class="w-2 h-2 rounded-full bg-amber-600"></span> Step 2: Exam Details & Timetable
+          </span>
+          <button onclick="toggleScheduleDrawer()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-navy-800"></i>
+            <span id="schedule-toggle-text">Edit Subject Exam Dates</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Institution Name</label>
+            <input type="text" id="cfg-college-name" value="AKSHARA GLOBAL PU COLLEGE" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Subtitle / Board Affiliation</label>
+            <input type="text" id="cfg-subtitle" value="Recognized by Dept. of Pre-University Education, Govt. of Karnataka" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Examination Title</label>
+            <input type="text" id="cfg-exam-title" value="ANNUAL / PREPARATORY EXAMINATION - 2026-27" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Exam Center / Campus</label>
+            <input type="text" id="cfg-center" value="Akshara Global PU College Main Campus" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none" />
+          </div>
+          <div class="sm:col-span-2 pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <label for="logo-upload" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-navy-900 border border-blue-200 text-xs font-semibold cursor-pointer transition">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                <span>Replace College Logo</span>
+              </label>
+              <input id="logo-upload" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+              <button id="btn-reset-logo" onclick="resetCollegeLogo()" class="hidden text-xs text-slate-500 hover:text-rose-600 underline cursor-pointer">
+                Reset to Default AG Logo
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-500">Official AG Logo is embedded on all hall tickets & watermarks</span>
+          </div>
+        </div>
+
+        <!-- Collapsible Subject Timetable Editor -->
+        <div id="schedule-drawer" class="hidden mt-4 pt-4 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Subject-Wise Exam Schedule (Auto-mapped to PCMB & PCMC)</h3>
+            <span class="text-[11px] text-slate-500">Changes update all hall tickets immediately</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700 font-semibold">
+                <tr>
+                  <th class="p-2 border-b">Subject</th>
+                  <th class="p-2 border-b">Code</th>
+                  <th class="p-2 border-b">Exam Date</th>
+                  <th class="p-2 border-b">Session / Timings</th>
+                </tr>
+              </thead>
+              <tbody id="schedule-editor-body" class="divide-y divide-slate-200">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Filter, Stats & Print Layout Toolbar -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Search & Filters -->
+      <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+        <div class="relative flex-1 min-w-[200px] max-w-xs">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="search-input" placeholder="Search Name or Reg No..." oninput="applyFilters()" class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none" />
+        </div>
+
+        <select id="filter-combo" onchange="applyFilters()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-medium text-slate-700 focus:ring-2 focus:ring-navy-800 outline-none">
+          <option value="ALL">All Combinations</option>
+          <option value="PCMB">PCMB Only</option>
+          <option value="PCMC">PCMC Only</option>
+        </select>
+
+        <select id="filter-lang" onchange="applyFilters()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-medium text-slate-700 focus:ring-2 focus:ring-navy-800 outline-none">
+          <option value="ALL">All 2nd Languages</option>
+          <option value="KANNADA">Kannada</option>
+          <option value="SANSKRIT">Sanskrit</option>
+        </select>
+      </div>
+
+      <!-- Summary Badges & Print Mode Selector -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="hidden xl:flex items-center gap-2 text-xs font-semibold bg-slate-100 px-3 py-2 rounded-lg text-slate-700">
+          <span>Total: <strong id="stat-total" class="text-navy-900">0</strong></span>
+          <span class="text-slate-300">|</span>
+          <span>PCMB: <strong id="stat-pcmb" class="text-emerald-700">0</strong></span>
+          <span class="text-slate-300">|</span>
+          <span>PCMC: <strong id="stat-pcmc" class="text-blue-700">0</strong></span>
+        </div>
+
+        <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+          <button id="btn-layout-2" onclick="setPrintLayout('2')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-navy-900 shadow-sm transition cursor-pointer">
+            2 / A4 Page
+          </button>
+          <button id="btn-layout-1" onclick="setPrintLayout('1')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 transition cursor-pointer">
+            1 / A4 Page
+          </button>
+        </div>
+
+        <button onclick="printAllTickets()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4 text-amber-400"></i>
+          <span>Print Filtered (<span id="filtered-count">0</span>)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pagination Bar for Preview Performance (handles 100+ students smoothly) -->
+    <div id="pagination-bar" class="hidden bg-blue-50/80 border border-blue-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="text-slate-700">
+        Showing <strong id="page-range-text" class="text-navy-900">1 - 20</strong> of <strong id="page-total-text" class="text-navy-900">100</strong> Hall Tickets
+        <span class="text-slate-500 ml-1">(Note: Clicking Print will automatically include ALL filtered students)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-prev-page" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 cursor-pointer">
+          Previous
+        </button>
+        <span id="page-indicator" class="font-semibold text-navy-900 px-2">Page 1 of 5</span>
+        <button id="btn-next-page" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 cursor-pointer">
+          Next
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Hall Tickets Print & Live Preview Area -->
+  <section id="print-area" class="max-w-4xl mx-auto px-4 sm:px-6 pb-12 space-y-6">
+    <!-- Rendered dynamically via renderTickets() -->
+  </section>
+
+  <!-- Add / Edit Student Modal -->
+  <div id="student-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-base">Add Student Hall Ticket</h3>
+        <button type="button" onclick="closeStudentModal()" class="text-slate-300 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="student-form" onsubmit="saveStudentForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="edit-student-index" value="-1" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Register / Roll No *</label>
+            <input type="text" id="inp-regno" required placeholder="e.g., 26AGPU001" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">SATS No.</label>
+            <input type="text" id="inp-sats" placeholder="e.g., 123456789" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Student Full Name *</label>
+            <input type="text" id="inp-name" required placeholder="e.g., AARAV SHARMA" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Father's / Guardian's Name *</label>
+            <input type="text" id="inp-father" required placeholder="e.g., RAJESH SHARMA" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Class *</label>
+            <input type="text" id="inp-class-sec" required value="I PUC" placeholder="e.g., I PUC" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Combination *</label>
+            <select id="inp-combo" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-navy-800 outline-none">
+              <option value="PCMB">PCMB</option>
+              <option value="PCMC">PCMC</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">2nd Language *</label>
+            <select id="inp-lang" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-navy-800 outline-none">
+              <option value="KANNADA">Kannada</option>
+              <option value="SANSKRIT">Sanskrit</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Student Photo URL (Optional)</label>
+          <input type="url" id="inp-photo" placeholder="https://example.com/photo.jpg (leave blank for physical photo box)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
+          <button type="button" onclick="closeStudentModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-navy-900 hover:bg-navy-800 text-white rounded-lg shadow-sm cursor-pointer">Save Hall Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT & SUBJECT CONFIGURATION (KARNATAKA PU BOARD STRUCTURE)
+    // =========================================================================
+    let allStudents = [];
+    let filteredStudents = [];
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 20; // Renders 20 at a time in DOM for instant speed, prints all!
+    let isPrintingAll = false;
+
+    // Default Karnataka PU Subject Timetable
+    let subjectSchedule = {
+      ENGLISH: { name: 'English (First Language)', code: '02', date: '02-03-2027', time: '10:15 AM - 01:30 PM' },
+      KANNADA: { name: 'Kannada (Second Language)', code: '01', date: '04-03-2027', time: '10:15 AM - 01:30 PM' },
+      SANSKRIT: { name: 'Sanskrit (Second Language)', code: '09', date: '04-03-2027', time: '10:15 AM - 01:30 PM' },
+      PHYSICS: { name: 'Physics', code: '33', date: '06-03-2027', time: '10:15 AM - 01:30 PM' },
+      CHEMISTRY: { name: 'Chemistry', code: '34', date: '09-03-2027', time: '10:15 AM - 01:30 PM' },
+      MATHEMATICS: { name: 'Mathematics', code: '35', date: '12-03-2027', time: '10:15 AM - 01:30 PM' },
+      BIOLOGY: { name: 'Biology', code: '36', date: '15-03-2027', time: '10:15 AM - 01:30 PM' },
+      COMPUTER_SCIENCE: { name: 'Computer Science', code: '41', date: '15-03-2027', time: '10:15 AM - 01:30 PM' }
+    };
+
+    let examConfig = {
+      collegeName: 'AKSHARA GLOBAL PU COLLEGE',
+      subtitle: 'Recognized by Dept. of Pre-University Education, Govt. of Karnataka',
+      examTitle: 'ANNUAL / PREPARATORY EXAMINATION - 2026-27',
+      center: 'Akshara Global PU College Main Campus',
+      customLogoUrl: null
+    };
+
+    // High-precision vector recreation of the uploaded Akshara Global PU College ("AG") emblem
+    const DEFAULT_AG_LOGO_SVG = `
+      <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#a3aab5" stroke-width="5"/>
+        <!-- Blue 'A' Left Half -->
+        <path d="M 94 14 A 86 86 0 0 0 42 168 L 55 151 A 65 65 0 0 1 36 112 L 73 112 L 73 181 A 86 86 0 0 0 94 185 Z M 73 41 L 73 91 L 36 91 A 65 65 0 0 1 73 41 Z" fill="#17357a"/>
+        <!-- Green 'G' Right Half -->
+        <path d="M 106 14 L 106 185 A 86 86 0 0 0 185 100 L 185 91 L 136 91 L 136 112 L 163 112 A 65 65 0 0 1 127 161 L 127 40 A 65 65 0 0 1 157 68 L 177 56 A 86 86 0 0 0 106 14 Z" fill="#239339"/>
+      </svg>
+    `;
+
+    function getLogoMarkup(classes = "w-full h-full object-contain") {
+      if (examConfig.customLogoUrl) {
+        return `<img src="${examConfig.customLogoUrl}" alt="College Logo" class="${classes}" />`;
+      }
+      return DEFAULT_AG_LOGO_SVG;
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        examConfig.customLogoUrl = e.target.result;
+        document.getElementById('header-logo-container').innerHTML = getLogoMarkup();
+        document.getElementById('btn-reset-logo').classList.remove('hidden');
+        renderTickets();
+        showToast("Custom college logo updated across all hall tickets!", "success");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetCollegeLogo() {
+      examConfig.customLogoUrl = null;
+      document.getElementById('header-logo-container').innerHTML = DEFAULT_AG_LOGO_SVG;
+      document.getElementById('btn-reset-logo').classList.add('hidden');
+      renderTickets();
+      showToast("Restored official Akshara Global PU College logo.", "info");
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderScheduleEditor();
+      setupDragAndDrop();
+      // Load 4 initial sample students so the user immediately sees the live preview
+      loadInitialPreviewStudents();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-500',
+        error: 'bg-rose-900 text-white border-rose-500',
+        info: 'bg-navy-900 text-white border-amber-400'
+      };
+      toast.className = `px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    // =========================================================================
+    // SUBJECT MAPPING LOGIC (PCMB / PCMC + KANNADA / SANSKRIT)
+    // =========================================================================
+    function parseExamDate(dateStr) {
+      if (!dateStr) return Number.MAX_SAFE_INTEGER;
+      const clean = String(dateStr).trim();
+      // Supports DD-MM-YYYY or DD/MM/YYYY or DD.MM.YYYY
+      const dmyMatch = clean.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
+      if (dmyMatch) {
+        const day = parseInt(dmyMatch[1], 10);
+        const month = parseInt(dmyMatch[2], 10) - 1;
+        let year = parseInt(dmyMatch[3], 10);
+        if (year < 100) year += 2000;
+        return new Date(year, month, day).getTime();
+      }
+      // Fallback for YYYY-MM-DD or natural date strings (e.g., "02 Mar 2027")
+      const parsed = Date.parse(clean);
+      return isNaN(parsed) ? Number.MAX_SAFE_INTEGER : parsed;
+    }
+
+    function getStudentSubjects(student) {
+      const subjects = [];
+      // 1. First Language (Compulsory English)
+      subjects.push(subjectSchedule.ENGLISH);
+
+      // 2. Second Language (Kannada or Sanskrit)
+      const lang = (student.language || 'KANNADA').toUpperCase().trim();
+      if (lang.includes('SANSKRIT')) {
+        subjects.push(subjectSchedule.SANSKRIT);
+      } else {
+        subjects.push(subjectSchedule.KANNADA);
+      }
+
+      // 3. Core Science Subjects (Physics, Chemistry, Mathematics)
+      subjects.push(subjectSchedule.PHYSICS);
+      subjects.push(subjectSchedule.CHEMISTRY);
+      subjects.push(subjectSchedule.MATHEMATICS);
+
+      // 4. Fourth Core Subject based on Combination (PCMB -> Biology, PCMC -> Computer Science)
+      const combo = (student.combination || 'PCMB').toUpperCase().trim();
+      if (combo === 'PCMC' || combo.includes('CS') || combo.includes('COMP')) {
+        subjects.push(subjectSchedule.COMPUTER_SCIENCE);
+      } else {
+        subjects.push(subjectSchedule.BIOLOGY);
+      }
+
+      // Sort subjects chronologically by Exam Date
+      return subjects.sort((a, b) => parseExamDate(a.date) - parseExamDate(b.date));
+    }
+
+    // =========================================================================
+    // EXAM CONFIG & SCHEDULE EDITOR
+    // =========================================================================
+    function toggleScheduleDrawer() {
+      const drawer = document.getElementById('schedule-drawer');
+      const text = document.getElementById('schedule-toggle-text');
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        text.textContent = 'Hide Subject Dates';
+      } else {
+        drawer.classList.add('hidden');
+        text.textContent = 'Edit Subject Exam Dates';
+      }
+    }
+
+    function renderScheduleEditor() {
+      const tbody = document.getElementById('schedule-editor-body');
+      const sortedKeys = Object.keys(subjectSchedule).sort(
+        (a, b) => parseExamDate(subjectSchedule[a].date) - parseExamDate(subjectSchedule[b].date)
+      );
+      tbody.innerHTML = sortedKeys.map(key => {
+        const sub = subjectSchedule[key];
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 font-medium text-slate-800">${sub.name}</td>
+            <td class="p-2">
+              <input type="text" value="${sub.code}" onchange="updateSubjectField('${key}', 'code', this.value)" class="w-14 px-2 py-1 border border-slate-300 rounded text-center font-mono text-xs" />
+            </td>
+            <td class="p-2">
+              <input type="text" value="${sub.date}" onchange="updateSubjectField('${key}', 'date', this.value)" class="w-28 px-2 py-1 border border-slate-300 rounded text-xs" />
+            </td>
+            <td class="p-2">
+              <input type="text" value="${sub.time}" onchange="updateSubjectField('${key}', 'time', this.value)" class="w-44 px-2 py-1 border border-slate-300 rounded text-xs" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateSubjectField(key, field, value) {
+      subjectSchedule[key][field] = value;
+      if (field === 'date') {
+        renderScheduleEditor();
+      }
+      renderTickets();
+    }
+
+    function updateExamConfig() {
+      examConfig.collegeName = document.getElementById('cfg-college-name').value || 'AKSHARA GLOBAL PU COLLEGE';
+      examConfig.subtitle = document.getElementById('cfg-subtitle').value;
+      examConfig.examTitle = document.getElementById('cfg-exam-title').value;
+      examConfig.center = document.getElementById('cfg-center').value;
+      renderTickets();
+    }
+
+    // =========================================================================
+    // EXCEL TEMPLATE GENERATOR & FILE UPLOAD PARSER (SHEETJS)
+    // =========================================================================
+    function downloadSampleExcel() {
+      const sampleRows = [
+        { "Register / Roll No.": "26AGPU101", "SATS No": "192837465", "Student Name": "AARAV KULKARNI", "Father Name": "SURESH KULKARNI", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGPU102", "SATS No": "192837466", "Student Name": "ANANYA DESHPANDE", "Father Name": "PRAKASH DESHPANDE", "Class": "I PUC", "Combination": "PCMC", "Second Language": "Sanskrit", "Photo URL": "" },
+        { "Register / Roll No.": "26AGPU103", "SATS No": "192837467", "Student Name": "ROHAN GOWDA", "Father Name": "MANJUNATH GOWDA", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGPU104", "SATS No": "192837468", "Student Name": "PRIYANKA HEGDE", "Father Name": "GANESH HEGDE", "Class": "I PUC", "Combination": "PCMC", "Second Language": "Sanskrit", "Photo URL": "" },
+        { "Register / Roll No.": "26AGPU105", "SATS No": "192837469", "Student Name": "KARTHIK REDDY", "Father Name": "VENKATESH REDDY", "Class": "I PUC", "Combination": "PCMC", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGPU106", "SATS No": "192837470", "Student Name": "SNEHA PATIL", "Father Name": "BASAVARAJ PATIL", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Sanskrit", "Photo URL": "" },
+        { "Register / Roll No.": "26AGPU107", "SATS No": "192837471", "Student Name": "VIKRAM JOSHI", "Father Name": "ANAND JOSHI", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Sanskrit", "Photo URL": "" },
+        { "Register / Roll No.": "26AGPU108", "SATS No": "192837472", "Student Name": "DIVYA SHETTY", "Father Name": "RAMESH SHETTY", "Class": "I PUC", "Combination": "PCMC", "Second Language": "Kannada", "Photo URL": "" }
+      ];
+
+      const worksheet = XLSX.utils.json_to_sheet(sampleRows);
+      // Set column widths for neatness
+      worksheet['!cols'] = [
+        { wch: 20 }, { wch: 15 }, { wch: 22 }, { wch: 22 }, { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 25 }
+      ];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Students_Data");
+      XLSX.writeFile(workbook, "Akshara_Global_PU_HallTicket_Template.xlsx");
+      showToast("Sample Excel template downloaded! Fill up to 100+ rows and upload.", "success");
+    }
+
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('drop-zone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+          e.preventDefault();
+          dropZone.classList.add('border-navy-800', 'bg-blue-50');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+          e.preventDefault();
+          dropZone.classList.remove('border-navy-800', 'bg-blue-50');
+        });
+      });
+      dropZone.addEventListener('drop', e => {
+        const files = e.dataTransfer.files;
+        if (files.length) processExcelFile(files[0]);
+      });
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) processExcelFile(file);
+      event.target.value = ''; // reset input
+    }
+
+    function processExcelFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+          if (!rawRows || rawRows.length === 0) {
+            showToast("The uploaded Excel sheet appears to be empty.", "error");
+            return;
+          }
+
+          const parsedStudents = rawRows.map((row, idx) => {
+            // Flexible column header matching (case-insensitive)
+            const getVal = (keys) => {
+              for (const k of Object.keys(row)) {
+                const norm = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (keys.includes(norm)) return String(row[k]).trim();
+              }
+              return '';
+            };
+
+            const regNo = getVal(['registerrollno', 'regno', 'registerno', 'registernumber', 'rollno', 'rollnumber', 'register', 'id', 'hallticketno']) || `26AGPU${String(idx + 1).padStart(3, '0')}`;
+            const satsNo = getVal(['satsno', 'sats', 'satsnumber', 'satsid', 'stsno', 'sts']) || '—';
+            const name = getVal(['studentname', 'name', 'fullname', 'candidatename']) || `STUDENT ${idx + 1}`;
+            const father = getVal(['fathername', 'fathersname', 'parentname', 'guardianname']) || '—';
+
+            // Read Class column (or fallback to I PUC) without Section
+            const classSection = getVal(['class', 'classsection', 'classandsection', 'classsec', 'year', 'puc', 'grade']) || 'I PUC';
+            
+            let comboRaw = getVal(['combination', 'combo', 'stream', 'course']).toUpperCase();
+            const combination = comboRaw.includes('PCMC') || comboRaw.includes('CS') ? 'PCMC' : 'PCMB';
+
+            let langRaw = getVal(['secondlanguage', 'language', '2ndlanguage', 'lang']).toUpperCase();
+            const language = langRaw.includes('SANSKRIT') || langRaw === 'SAN' ? 'SANSKRIT' : 'KANNADA';
+
+            const photo = getVal(['photourl', 'photo', 'image', 'avatar']);
+
+            return {
+              id: Date.now() + idx,
+              regNo: regNo.toUpperCase(),
+              satsNo: satsNo.toUpperCase(),
+              name: name.toUpperCase(),
+              father: father.toUpperCase(),
+              classSection: classSection.toUpperCase(),
+              combination,
+              language,
+              photo
+            };
+          });
+
+          allStudents = parsedStudents;
+          currentPage = 1;
+          applyFilters();
+          showToast(`Successfully imported ${allStudents.length} student records from "${file.name}"!`, "success");
+        } catch (err) {
+          console.error(err);
+          showToast("Error reading file. Please ensure it is a valid .xlsx, .xls, or .csv file.", "error");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================================
+    // DEMO DATA GENERATORS (INITIAL 4 & 100 BULK STUDENTS)
+    // =========================================================================
+    function loadInitialPreviewStudents() {
+      allStudents = [
+        { id: 1, regNo: '26AGPU001', satsNo: '192837461', name: 'AARAV KULKARNI', father: 'SURESH KULKARNI', classSection: 'I PUC', combination: 'PCMB', language: 'KANNADA', photo: '' },
+        { id: 2, regNo: '26AGPU002', satsNo: '192837462', name: 'ANANYA DESHPANDE', father: 'PRAKASH DESHPANDE', classSection: 'I PUC', combination: 'PCMC', language: 'SANSKRIT', photo: '' },
+        { id: 3, regNo: '26AGPU003', satsNo: '192837463', name: 'ROHAN GOWDA', father: 'MANJUNATH GOWDA', classSection: 'I PUC', combination: 'PCMB', language: 'SANSKRIT', photo: '' },
+        { id: 4, regNo: '26AGPU004', satsNo: '192837464', name: 'PRIYANKA HEGDE', father: 'GANESH HEGDE', classSection: 'I PUC', combination: 'PCMC', language: 'KANNADA', photo: '' }
+      ];
+      applyFilters();
+    }
+
+    function load100DemoStudents() {
+      const firstNames = [
+        "AARAV", "ANANYA", "ROHAN", "PRIYANKA", "KARTHIK", "SNEHA", "VIKRAM", "DIVYA", "ADITYA", "POOJA",
+        "SIDDHARTH", "KAVYA", "RAHUL", "MEGHANA", "NIKHIL", "SHREYA", "PRANAV", "NISHA", "VARUN", "RASHMI",
+        "ABHISHEK", "SWATHI", "CHETAN", "DEEPA", "DARSHAN", "BHAVANA", "HARSHA", "CHANDANA", "KIRAN", "AISHWARYA",
+        "MANOJ", "KEERTHANA", "NAVEEN", "LAKSHMI", "PRAJWAL", "NANDINI", "RAKESH", "PALLAVI", "SANJAY", "ROOPA",
+        "TARUN", "SAHANA", "UDAY", "SHILPA", "VINAY", "SOUNDARYA", "YASHWANTH", "SPANDANA", "AKASH", "TEJASWINI"
+      ];
+      const lastNames = [
+        "KULKARNI", "DESHPANDE", "GOWDA", "HEGDE", "REDDY", "PATIL", "JOSHI", "SHETTY", "RAO", "NAIK",
+        "BHAT", "KAMATH", "MURTHY", "SWAMY", "ACHARYA", "PRASAD", "KUMAR", "SHARMA", "VERMA", "HIREMATH"
+      ];
+      const fatherFirst = [
+        "SURESH", "PRAKASH", "MANJUNATH", "GANESH", "VENKATESH", "BASAVARAJ", "ANAND", "RAMESH", "NAGARAJ", "SRINIVAS",
+        "MAHESH", "SHANKAR", "RAGHAVENDRA", "SUBRAMANYA", "CHANDRASHEKHAR", "GIRISH", "HARISH", "JAGADISH", "KRISHNA", "MOHAN"
+      ];
+
+      const generated = [];
+      for (let i = 1; i <= 100; i++) {
+        const fName = firstNames[(i - 1) % firstNames.length];
+        const lName = lastNames[(i * 3) % lastNames.length];
+        const faName = fatherFirst[(i * 7) % fatherFirst.length];
+        const combo = i % 2 === 1 ? 'PCMB' : 'PCMC';
+        const lang = i % 3 === 0 ? 'SANSKRIT' : 'KANNADA';
+
+        generated.push({
+          id: 1000 + i,
+          regNo: `26AGPU${String(i).padStart(3, '0')}`,
+          satsNo: `${192837400 + i}`,
+          name: `${fName} ${lName}`,
+          father: `${faName} ${lName}`,
+          classSection: 'I PUC',
+          combination: combo,
+          language: lang,
+          photo: ''
+        });
+      }
+
+      allStudents = generated;
+      currentPage = 1;
+      applyFilters();
+      showToast("Generated 100 Student Hall Tickets (PCMB & PCMC with Kannada & Sanskrit)!", "success");
+    }
+
+    function clearAllStudents() {
+      allStudents = [];
+      filteredStudents = [];
+      currentPage = 1;
+      updateStatsAndRender();
+      showToast("Cleared all student records.", "info");
+    }
+
+    // =========================================================================
+    // FILTERING, PAGINATION & STATS
+    // =========================================================================
+    function applyFilters() {
+      const search = document.getElementById('search-input').value.toLowerCase().trim();
+      const comboFilter = document.getElementById('filter-combo').value;
+      const langFilter = document.getElementById('filter-lang').value;
+
+      filteredStudents = allStudents.filter(s => {
+        const matchesSearch = !search || 
+          s.name.toLowerCase().includes(search) || 
+          s.regNo.toLowerCase().includes(search) ||
+          (s.satsNo && s.satsNo.toLowerCase().includes(search)) ||
+          s.father.toLowerCase().includes(search);
+        const matchesCombo = comboFilter === 'ALL' || s.combination === comboFilter;
+        const matchesLang = langFilter === 'ALL' || s.language === langFilter;
+        return matchesSearch && matchesCombo && matchesLang;
+      });
+
+      currentPage = 1;
+      updateStatsAndRender();
+    }
+
+    function changePage(delta) {
+      const totalPages = Math.max(1, Math.ceil(filteredStudents.length / ITEMS_PER_PAGE));
+      const next = currentPage + delta;
+      if (next >= 1 && next <= totalPages) {
+        currentPage = next;
+        renderTickets();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function updateStatsAndRender() {
+      const total = allStudents.length;
+      const pcmbCount = allStudents.filter(s => s.combination === 'PCMB').length;
+      const pcmcCount = allStudents.filter(s => s.combination === 'PCMC').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-pcmb').textContent = pcmbCount;
+      document.getElementById('stat-pcmc').textContent = pcmcCount;
+      document.getElementById('header-count').textContent = filteredStudents.length;
+      document.getElementById('filtered-count').textContent = filteredStudents.length;
+
+      renderTickets();
+    }
+
+    // =========================================================================
+    // HALL TICKET RENDERING ENGINE
+    // =========================================================================
+    function renderTickets() {
+      const container = document.getElementById('print-area');
+      const paginationBar = document.getElementById('pagination-bar');
+
+      if (filteredStudents.length === 0) {
+        paginationBar.classList.add('hidden');
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center my-8">
+            <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="file-x-2" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-700">No Hall Tickets to Display</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Upload an Excel sheet with student data, click "Load 100 Students (Demo)", or adjust your search filters.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      // Decide which slice of students to render (All if printing, paginated slice for screen preview)
+      let studentsToRender = filteredStudents;
+      if (!isPrintingAll && filteredStudents.length > ITEMS_PER_PAGE) {
+        paginationBar.classList.remove('hidden');
+        const totalPages = Math.ceil(filteredStudents.length / ITEMS_PER_PAGE);
+        if (currentPage > totalPages) currentPage = totalPages;
+        const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+        const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, filteredStudents.length);
+
+        document.getElementById('page-range-text').textContent = `${startIdx + 1} - ${endIdx}`;
+        document.getElementById('page-total-text').textContent = filteredStudents.length;
+        document.getElementById('page-indicator').textContent = `Page ${currentPage} of ${totalPages}`;
+        document.getElementById('btn-prev-page').disabled = currentPage === 1;
+        document.getElementById('btn-next-page').disabled = currentPage === totalPages;
+
+        studentsToRender = filteredStudents.slice(startIdx, endIdx);
+      } else {
+        paginationBar.classList.add('hidden');
+      }
+
+      container.innerHTML = studentsToRender.map((student) => {
+        const subjects = getStudentSubjects(student);
+        const actualIndex = allStudents.findIndex(s => s.id === student.id);
+
+        return `
+          <div class="ticket-wrapper">
+            <article class="hall-ticket-card rounded-xl p-5 sm:p-6 bg-white text-slate-900">
+              
+              <!-- Subtle Official Watermark -->
+              <div class="watermark-bg">
+                <div class="flex flex-col items-center justify-center">
+                  <div class="w-40 h-40 opacity-80 mb-1">
+                    ${getLogoMarkup()}
+                  </div>
+                  <div class="font-serif font-black text-3xl tracking-widest text-navy-900 uppercase">AKSHARA GLOBAL PU COLLEGE</div>
+                </div>
+              </div>
+
+              <!-- Quick Action Buttons on Hover (Screen Only) -->
+              <div class="no-print absolute top-3 right-3 z-20 flex items-center gap-1.5 bg-white/95 backdrop-blur-xs px-2 py-1 rounded-lg border border-slate-200 shadow-xs">
+                <button onclick="openEditStudentModal(${actualIndex})" title="Edit Student" class="p-1.5 text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-md transition cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="printSingleTicket(${actualIndex})" title="Print Only This Ticket" class="p-1.5 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-md transition cursor-pointer">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteStudent(${actualIndex})" title="Remove Student" class="p-1.5 text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-md transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- Official College Header -->
+              <div class="relative z-10 border-b-2 border-navy-900 pb-3 flex items-center justify-between gap-4">
+                <!-- Official Akshara Global PU College Logo -->
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden">
+                  ${getLogoMarkup()}
+                </div>
+
+                <div class="text-center flex-1">
+                  <h2 class="ticket-header-title font-serif font-black text-lg sm:text-2xl text-navy-900 tracking-wide uppercase leading-tight">
+                    ${escapeHtml(examConfig.collegeName)}
+                  </h2>
+                  <p class="text-[11px] sm:text-xs font-medium text-slate-600 mt-0.5">
+                    ${escapeHtml(examConfig.subtitle)}
+                  </p>
+                  <div class="inline-block mt-1.5 px-3 py-0.5 bg-navy-900 text-white text-[11px] sm:text-xs font-bold tracking-wider uppercase rounded">
+                    ${escapeHtml(examConfig.examTitle)} — ADMISSION HALL TICKET
+                  </div>
+                </div>
+
+                <!-- Right Side College Code Box -->
+                <div class="hidden sm:flex flex-col items-center justify-center border border-slate-400 rounded px-2.5 py-1.5 bg-slate-50 text-center shrink-0">
+                  <span class="text-[9px] font-bold uppercase text-slate-500">Stream</span>
+                  <span class="text-sm font-black text-navy-900">${escapeHtml(student.combination)}</span>
+                  <span class="text-[9px] font-semibold text-amber-700">${escapeHtml(student.language)}</span>
+                </div>
+              </div>
+
+              <!-- Candidate Details & Photo Box -->
+              <div class="relative z-10 mt-3 grid grid-cols-12 gap-3 items-start">
+                <div class="col-span-9 sm:col-span-10 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs sm:text-[13px] bg-slate-50/80 p-3 rounded-lg border border-slate-200">
+                  <div>
+                    <span class="block text-[10px] font-bold uppercase text-slate-500">Register / Roll No.</span>
+                    <span class="font-mono font-bold text-sm text-navy-900">${escapeHtml(student.regNo)}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] font-bold uppercase text-slate-500">SATS No.</span>
+                    <span class="font-mono font-bold text-sm text-slate-800">${escapeHtml(student.satsNo || '—')}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] font-bold uppercase text-slate-500">Class</span>
+                    <span class="font-bold text-slate-900">${escapeHtml(student.classSection)}</span>
+                  </div>
+                  <div class="col-span-2 sm:col-span-2">
+                    <span class="block text-[10px] font-bold uppercase text-slate-500">Candidate's Full Name</span>
+                    <span class="font-bold text-slate-950 uppercase tracking-wide">${escapeHtml(student.name)}</span>
+                  </div>
+                  <div class="col-span-2 sm:col-span-1">
+                    <span class="block text-[10px] font-bold uppercase text-slate-500">Father's / Guardian's Name</span>
+                    <span class="font-semibold text-slate-800 uppercase">${escapeHtml(student.father)}</span>
+                  </div>
+                  <div class="col-span-2 sm:col-span-3 pt-1 border-t border-slate-200/80 flex items-center justify-between text-[11px]">
+                    <span><strong class="text-slate-600">Exam Center:</strong> ${escapeHtml(examConfig.center)}</span>
+                  </div>
+                </div>
+
+                <!-- Passport Photo Box -->
+                <div class="col-span-3 sm:col-span-2 flex flex-col items-center">
+                  <div class="w-20 h-24 sm:w-24 sm:h-28 border-2 border-slate-400 rounded bg-slate-50 flex flex-col items-center justify-center text-center p-1 overflow-hidden relative">
+                    ${student.photo 
+                      ? `<img src="${escapeHtml(student.photo)}" alt="Photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover" />
+                         <div class="hidden flex-col items-center justify-center text-[9px] text-slate-400 leading-tight">Affix Recent Passport Size Photo</div>`
+                      : `<div class="text-[9px] font-medium text-slate-400 leading-tight px-1">Affix Passport Size Photo & Attest</div>`
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subject Timetable Table -->
+              <div class="relative z-10 mt-3">
+                <table class="ticket-table w-full border-collapse border border-slate-400 text-xs">
+                  <thead>
+                    <tr class="bg-navy-900 text-white">
+                      <th class="border border-slate-400 px-2 py-1.5 text-center w-10">Sl.</th>
+                      <th class="border border-slate-400 px-2.5 py-1.5 text-left">Subject Name</th>
+                      <th class="border border-slate-400 px-2 py-1.5 text-center w-16">Code</th>
+                      <th class="border border-slate-400 px-2.5 py-1.5 text-center w-28">Exam Date</th>
+                      <th class="border border-slate-400 px-2.5 py-1.5 text-center w-36">Session / Timings</th>
+                      <th class="border border-slate-400 px-2.5 py-1.5 text-center w-28">Invigilator Sign</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${subjects.map((sub, i) => `
+                      <tr class="${i % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'}">
+                        <td class="border border-slate-400 px-2 py-1.5 text-center font-semibold">${i + 1}</td>
+                        <td class="border border-slate-400 px-2.5 py-1.5 font-semibold text-slate-900">${escapeHtml(sub.name)}</td>
+                        <td class="border border-slate-400 px-2 py-1.5 text-center font-mono font-semibold text-slate-700">${escapeHtml(sub.code)}</td>
+                        <td class="border border-slate-400 px-2.5 py-1.5 text-center font-medium">${escapeHtml(sub.date)}</td>
+                        <td class="border border-slate-400 px-2.5 py-1.5 text-center text-[11px]">${escapeHtml(sub.time)}</td>
+                        <td class="border border-slate-400 px-2.5 py-1.5"></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Candidate Instructions -->
+              <div class="ticket-instructions relative z-10 mt-2.5 text-[10px] text-slate-600 leading-snug bg-slate-50 px-3 py-1.5 rounded border border-slate-200">
+                <strong class="text-slate-800 uppercase">Important Instructions:</strong>
+                1. Candidates must occupy their allotted seats 15 minutes before the commencement of the examination.
+                2. Possession of mobile phones, smartwatches, programmable calculators, or any written material inside the exam hall is strictly prohibited.
+                3. Producing this Hall Ticket along with the College ID Card is mandatory for entry into the examination hall.
+              </div>
+
+              <!-- Signature Footer -->
+              <div class="ticket-signatures relative z-10 mt-7 pt-1 flex items-end justify-between text-xs font-bold text-slate-800 px-2">
+                <div class="text-center">
+                  <div class="w-36 border-t border-slate-500 pt-1">Signature of Candidate</div>
+                </div>
+                <div class="text-center">
+                  <div class="w-36 border-t border-slate-500 pt-1 text-navy-900">Principal Signature</div>
+                </div>
+                <div class="text-center">
+                  <div class="w-40 border-t border-slate-500 pt-1 text-slate-700">College Seal / Stamp</div>
+                </div>
+              </div>
+
+            </article>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // PRINT CONTROLS (1 PER PAGE vs 2 PER PAGE, BULK vs SINGLE)
+    // =========================================================================
+    function setPrintLayout(mode) {
+      const btn1 = document.getElementById('btn-layout-1');
+      const btn2 = document.getElementById('btn-layout-2');
+
+      if (mode === '1') {
+        document.body.classList.remove('print-2-per-page');
+        document.body.classList.add('print-1-per-page');
+        btn1.className = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-navy-900 shadow-sm transition cursor-pointer';
+        btn2.className = 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+        showToast("Print Layout set to 1 Hall Ticket per A4 Page", "info");
+      } else {
+        document.body.classList.remove('print-1-per-page');
+        document.body.classList.add('print-2-per-page');
+        btn2.className = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-navy-900 shadow-sm transition cursor-pointer';
+        btn1.className = 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+        showToast("Print Layout set to 2 Hall Tickets per A4 Page (Compact)", "info");
+      }
+    }
+
+    function printAllTickets() {
+      if (filteredStudents.length === 0) {
+        showToast("No hall tickets available to print.", "error");
+        return;
+      }
+
+      // Render ALL filtered tickets before invoking print dialog
+      isPrintingAll = true;
+      renderTickets();
+
+      setTimeout(() => {
+        window.print();
+        // Restore paginated view after print dialog closes
+        isPrintingAll = false;
+        renderTickets();
+      }, 250);
+    }
+
+    function printSingleTicket(index) {
+      const student = allStudents[index];
+      if (!student) return;
+
+      const backupFiltered = [...filteredStudents];
+      filteredStudents = [student];
+      isPrintingAll = true;
+      renderTickets();
+
+      setTimeout(() => {
+        window.print();
+        filteredStudents = backupFiltered;
+        isPrintingAll = false;
+        renderTickets();
+      }, 250);
+    }
+
+    // =========================================================================
+    // MANUAL ADD / EDIT / DELETE STUDENT MODAL
+    // =========================================================================
+    function openAddStudentModal() {
+      document.getElementById('modal-title').textContent = 'Add Student Hall Ticket';
+      document.getElementById('edit-student-index').value = '-1';
+      document.getElementById('student-form').reset();
+      document.getElementById('inp-regno').value = `26AGPU${String(allStudents.length + 1).padStart(3, '0')}`;
+      document.getElementById('inp-class-sec').value = 'I PUC';
+      document.getElementById('student-modal').classList.remove('hidden');
+      document.getElementById('student-modal').classList.add('flex');
+    }
+
+    function openEditStudentModal(index) {
+      const s = allStudents[index];
+      if (!s) return;
+      document.getElementById('modal-title').textContent = 'Edit Student Hall Ticket';
+      document.getElementById('edit-student-index').value = index;
+      document.getElementById('inp-regno').value = s.regNo;
+      document.getElementById('inp-sats').value = s.satsNo === '—' ? '' : (s.satsNo || '');
+      document.getElementById('inp-class-sec').value = s.classSection;
+      document.getElementById('inp-name').value = s.name;
+      document.getElementById('inp-father').value = s.father;
+      document.getElementById('inp-combo').value = s.combination;
+      document.getElementById('inp-lang').value = s.language;
+      document.getElementById('inp-photo').value = s.photo || '';
+
+      document.getElementById('student-modal').classList.remove('hidden');
+      document.getElementById('student-modal').classList.add('flex');
+    }
+
+    function closeStudentModal() {
+      document.getElementById('student-modal').classList.add('hidden');
+      document.getElementById('student-modal').classList.remove('flex');
+    }
+
+    function saveStudentForm(event) {
+      event.preventDefault();
+      const idx = parseInt(document.getElementById('edit-student-index').value, 10);
+      const studentObj = {
+        id: idx >= 0 ? allStudents[idx].id : Date.now(),
+        regNo: document.getElementById('inp-regno').value.trim().toUpperCase(),
+        satsNo: document.getElementById('inp-sats').value.trim().toUpperCase() || '—',
+        classSection: document.getElementById('inp-class-sec').value.trim().toUpperCase() || 'I PUC',
+        name: document.getElementById('inp-name').value.trim().toUpperCase(),
+        father: document.getElementById('inp-father').value.trim().toUpperCase(),
+        combination: document.getElementById('inp-combo').value,
+        language: document.getElementById('inp-lang').value,
+        photo: document.getElementById('inp-photo').value.trim()
+      };
+
+      if (idx >= 0) {
+        allStudents[idx] = studentObj;
+        showToast(`Updated hall ticket for ${studentObj.name}.`, "success");
+      } else {
+        allStudents.unshift(studentObj);
+        showToast(`Added hall ticket for ${studentObj.name}.`, "success");
+      }
+
+      closeStudentModal();
+      applyFilters();
+    }
+
+    function deleteStudent(index) {
+      const removed = allStudents.splice(index, 1)[0];
+      applyFilters();
+      if (removed) {
+        showToast(`Removed ${removed.name} (${removed.regNo}).`, "info");
+      }
+    }
+  </script>
+</body>
+</html>
