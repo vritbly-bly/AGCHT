@@ -186,12 +186,12 @@
         </div>
         <div>
           <h1 class="font-serif font-bold text-lg sm:text-xl tracking-wide text-white leading-tight">
-            AKSHARA GLOBAL PU COLLEGE
+            AKSHARA GLOBAL SCHOOL & PU COLLEGE
           </h1>
           <p class="text-xs text-slate-300 flex items-center gap-1.5">
-            <span>Automated Examination Hall Ticket Portal</span>
+            <span>Automated Examination Hall Ticket Portal (AGS & AGC)</span>
             <span class="hidden sm:inline text-amber-400">•</span>
-            <span class="hidden sm:inline text-amber-300 font-medium">PCMB & PCMC (Kannada / Sanskrit)</span>
+            <span class="hidden sm:inline text-amber-300 font-medium">KG, Grade I–X, I PUC & II PUC</span>
           </p>
         </div>
       </div>
@@ -199,7 +199,7 @@
       <div class="flex items-center gap-2.5 flex-wrap">
         <button onclick="downloadSampleExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium border border-slate-600 transition cursor-pointer">
           <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
-          <span>Sample Excel (.xlsx)</span>
+          <span>Download Upload Template (.xlsx)</span>
         </button>
         <button onclick="load100DemoStudents()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-navy-950 text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
           <i data-lucide="users" class="w-4 h-4"></i>
@@ -243,7 +243,7 @@
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Required Columns: <strong class="text-slate-700">Reg No, Name, Combination, Second Language</strong></span>
+          <span>Columns: <strong class="text-slate-700">Reg No, SATS No, Name, Class, Combination, 2nd/3rd Lang</strong></span>
           <button onclick="clearAllStudents()" class="text-rose-600 hover:underline font-medium cursor-pointer">Clear All</button>
         </div>
       </div>
@@ -252,22 +252,30 @@
       <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">
-            <span class="w-2 h-2 rounded-full bg-amber-600"></span> Step 2: Exam Details & Timetable
+            <span class="w-2 h-2 rounded-full bg-amber-600"></span> Step 2: Institution & Timetable
           </span>
-          <button onclick="toggleScheduleDrawer()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition cursor-pointer">
-            <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-navy-800"></i>
-            <span id="schedule-toggle-text">Edit Subject Exam Dates</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <select id="cfg-institution-preset" onchange="applyInstitutionPreset(this.value)" class="text-xs font-semibold bg-blue-50 text-navy-900 border border-blue-200 px-2.5 py-1.5 rounded-lg outline-none cursor-pointer">
+              <option value="AUTO">Auto Header by Class (AGS / AGC)</option>
+              <option value="AGS">Force AGS (Akshara Global School)</option>
+              <option value="AGC">Force AGC (Akshara Global PU College)</option>
+              <option value="CUSTOM">Custom Institution Title</option>
+            </select>
+            <button onclick="toggleScheduleDrawer()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-navy-800"></i>
+              <span id="schedule-toggle-text">Edit Subject Exam Dates</span>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Institution Name</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Institution Name (Custom Override)</label>
             <input type="text" id="cfg-college-name" value="AKSHARA GLOBAL PU COLLEGE" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none font-medium" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Subtitle / Board Affiliation</label>
-            <input type="text" id="cfg-subtitle" value="Recognized by Dept. of Pre-University Education, Govt. of Karnataka" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none" />
+            <input type="text" id="cfg-subtitle" value="Recognized by Dept. of School Education & Literacy, Govt. of Karnataka" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Examination Title</label>
@@ -275,28 +283,36 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Exam Center / Campus</label>
-            <input type="text" id="cfg-center" value="Akshara Global PU College Main Campus" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none" />
+            <input type="text" id="cfg-center" value="Akshara Global Campus (AGS & AGC)" oninput="updateExamConfig()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 focus:border-navy-800 outline-none" />
           </div>
           <div class="sm:col-span-2 pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
             <div class="flex items-center gap-2.5">
               <label for="logo-upload" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-navy-900 border border-blue-200 text-xs font-semibold cursor-pointer transition">
                 <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-                <span>Replace College Logo</span>
+                <span>Replace Logo</span>
               </label>
               <input id="logo-upload" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
               <button id="btn-reset-logo" onclick="resetCollegeLogo()" class="hidden text-xs text-slate-500 hover:text-rose-600 underline cursor-pointer">
                 Reset to Default AG Logo
               </button>
             </div>
-            <span class="text-[11px] text-slate-500">Official AG Logo is embedded on all hall tickets & watermarks</span>
+            <span class="text-[11px] text-slate-500">Auto-switches between <strong>AGS</strong> (KG–Grade X) & <strong>AGC</strong> (I & II PUC)</span>
           </div>
         </div>
 
         <!-- Collapsible Subject Timetable Editor -->
         <div id="schedule-drawer" class="hidden mt-4 pt-4 border-t border-slate-200">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Subject-Wise Exam Schedule (Auto-mapped to PCMB & PCMC)</h3>
-            <span class="text-[11px] text-slate-500">Changes update all hall tickets immediately</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Timetable Stage:</h3>
+              <select id="schedule-stage-select" onchange="renderScheduleEditor()" class="text-xs font-semibold border border-slate-300 rounded-md px-2 py-1 bg-white text-navy-900 outline-none">
+                <option value="PUC">PUC (I PUC & II PUC - PCMB/PCMC)</option>
+                <option value="HIGH_SCHOOL">Grades 6 to X (High School)</option>
+                <option value="PRIMARY">Grades 1 to 5 (Primary School)</option>
+                <option value="KG">Kindergarten (Pre-KG, LKG, UKG)</option>
+              </select>
+            </div>
+            <span class="text-[11px] text-slate-500">Sorted automatically by Exam Date</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border border-slate-200 rounded-lg overflow-hidden">
@@ -321,22 +337,43 @@
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
       
       <!-- Search & Filters -->
-      <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
-        <div class="relative flex-1 min-w-[200px] max-w-xs">
+      <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+        <div class="relative flex-1 min-w-[190px] max-w-xs">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="search-input" placeholder="Search Name or Reg No..." oninput="applyFilters()" class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none" />
+          <input type="text" id="search-input" placeholder="Search Name, Reg No, SATS..." oninput="applyFilters()" class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none" />
         </div>
 
+        <select id="filter-class" onchange="applyFilters()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-medium text-slate-700 focus:ring-2 focus:ring-navy-800 outline-none">
+          <option value="ALL">All Classes (KG – II PUC)</option>
+          <option value="PRE-KG">Pre-KG</option>
+          <option value="LKG">LKG</option>
+          <option value="UKG">UKG</option>
+          <option value="GRADE 1">Grade 1</option>
+          <option value="GRADE 2">Grade 2</option>
+          <option value="GRADE 3">Grade 3</option>
+          <option value="GRADE 4">Grade 4</option>
+          <option value="GRADE 5">Grade 5</option>
+          <option value="GRADE 6">Grade 6</option>
+          <option value="GRADE 7">Grade 7</option>
+          <option value="GRADE 8">Grade 8</option>
+          <option value="GRADE 9">Grade 9</option>
+          <option value="GRADE X">Grade X</option>
+          <option value="I PUC">I PUC</option>
+          <option value="II PUC">II PUC</option>
+        </select>
+
         <select id="filter-combo" onchange="applyFilters()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-medium text-slate-700 focus:ring-2 focus:ring-navy-800 outline-none">
-          <option value="ALL">All Combinations</option>
-          <option value="PCMB">PCMB Only</option>
-          <option value="PCMC">PCMC Only</option>
+          <option value="ALL">All Streams / Courses</option>
+          <option value="PCMB">PCMB</option>
+          <option value="PCMC">PCMC</option>
+          <option value="CBSE/STATE">School (KG – Grade X)</option>
         </select>
 
         <select id="filter-lang" onchange="applyFilters()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-medium text-slate-700 focus:ring-2 focus:ring-navy-800 outline-none">
-          <option value="ALL">All 2nd Languages</option>
+          <option value="ALL">All Languages</option>
           <option value="KANNADA">Kannada</option>
           <option value="SANSKRIT">Sanskrit</option>
+          <option value="HINDI">Hindi</option>
         </select>
       </div>
 
@@ -345,9 +382,9 @@
         <div class="hidden xl:flex items-center gap-2 text-xs font-semibold bg-slate-100 px-3 py-2 rounded-lg text-slate-700">
           <span>Total: <strong id="stat-total" class="text-navy-900">0</strong></span>
           <span class="text-slate-300">|</span>
-          <span>PCMB: <strong id="stat-pcmb" class="text-emerald-700">0</strong></span>
+          <span>AGS (KG–X): <strong id="stat-ags" class="text-emerald-700">0</strong></span>
           <span class="text-slate-300">|</span>
-          <span>PCMC: <strong id="stat-pcmc" class="text-blue-700">0</strong></span>
+          <span>AGC (PUC): <strong id="stat-agc" class="text-blue-700">0</strong></span>
         </div>
 
         <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
@@ -427,13 +464,36 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Class *</label>
-            <input type="text" id="inp-class-sec" required value="I PUC" placeholder="e.g., I PUC" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-800 outline-none uppercase" />
+            <select id="inp-class-sec" onchange="onModalClassChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-navy-800 outline-none font-medium">
+              <optgroup label="Kindergarten (AGS)">
+                <option value="PRE-KG">Pre-KG</option>
+                <option value="LKG">LKG</option>
+                <option value="UKG">UKG</option>
+              </optgroup>
+              <optgroup label="Primary & High School (AGS)">
+                <option value="GRADE 1">Grade 1</option>
+                <option value="GRADE 2">Grade 2</option>
+                <option value="GRADE 3">Grade 3</option>
+                <option value="GRADE 4">Grade 4</option>
+                <option value="GRADE 5">Grade 5</option>
+                <option value="GRADE 6">Grade 6</option>
+                <option value="GRADE 7">Grade 7</option>
+                <option value="GRADE 8">Grade 8</option>
+                <option value="GRADE 9">Grade 9</option>
+                <option value="GRADE X">Grade X</option>
+              </optgroup>
+              <optgroup label="Pre-University College (AGC)">
+                <option value="I PUC" selected>I PUC</option>
+                <option value="II PUC">II PUC</option>
+              </optgroup>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Combination *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Stream / Combination</label>
             <select id="inp-combo" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-navy-800 outline-none">
-              <option value="PCMB">PCMB</option>
-              <option value="PCMC">PCMC</option>
+              <option value="PCMB">PCMB (I/II PUC)</option>
+              <option value="PCMC">PCMC (I/II PUC)</option>
+              <option value="GENERAL">School Curriculum (KG–X)</option>
             </select>
           </div>
           <div>
@@ -441,6 +501,7 @@
             <select id="inp-lang" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-navy-800 outline-none">
               <option value="KANNADA">Kannada</option>
               <option value="SANSKRIT">Sanskrit</option>
+              <option value="HINDI">Hindi</option>
             </select>
           </div>
         </div>
@@ -460,31 +521,59 @@
 
   <script>
     // =========================================================================
-    // STATE MANAGEMENT & SUBJECT CONFIGURATION (KARNATAKA PU BOARD STRUCTURE)
+    // STATE MANAGEMENT & MULTI-STAGE TIMETABLES (AGS: KG-GRADE X, AGC: I/II PUC)
     // =========================================================================
     let allStudents = [];
     let filteredStudents = [];
     let currentPage = 1;
-    const ITEMS_PER_PAGE = 20; // Renders 20 at a time in DOM for instant speed, prints all!
+    const ITEMS_PER_PAGE = 20;
     let isPrintingAll = false;
 
-    // Default Karnataka PU Subject Timetable
-    let subjectSchedule = {
-      ENGLISH: { name: 'English (First Language)', code: '02', date: '02-03-2027', time: '10:15 AM - 01:30 PM' },
-      KANNADA: { name: 'Kannada (Second Language)', code: '01', date: '04-03-2027', time: '10:15 AM - 01:30 PM' },
-      SANSKRIT: { name: 'Sanskrit (Second Language)', code: '09', date: '04-03-2027', time: '10:15 AM - 01:30 PM' },
-      PHYSICS: { name: 'Physics', code: '33', date: '06-03-2027', time: '10:15 AM - 01:30 PM' },
-      CHEMISTRY: { name: 'Chemistry', code: '34', date: '09-03-2027', time: '10:15 AM - 01:30 PM' },
-      MATHEMATICS: { name: 'Mathematics', code: '35', date: '12-03-2027', time: '10:15 AM - 01:30 PM' },
-      BIOLOGY: { name: 'Biology', code: '36', date: '15-03-2027', time: '10:15 AM - 01:30 PM' },
-      COMPUTER_SCIENCE: { name: 'Computer Science', code: '41', date: '15-03-2027', time: '10:15 AM - 01:30 PM' }
+    // Multi-stage subject timetables for AGS (Kindergarten, Primary, High School) & AGC (PUC)
+    let stageSchedules = {
+      KG: {
+        ENGLISH: { name: 'English (Oral & Written)', code: 'KG-01', date: '02-03-2027', time: '10:00 AM - 12:00 PM' },
+        NUMERACY: { name: 'Mathematics / Numeracy', code: 'KG-02', date: '04-03-2027', time: '10:00 AM - 12:00 PM' },
+        EVS: { name: 'General Awareness / EVS', code: 'KG-03', date: '06-03-2027', time: '10:00 AM - 12:00 PM' },
+        RHYMES: { name: 'Rhymes, Storytelling & Art', code: 'KG-04', date: '08-03-2027', time: '10:00 AM - 12:00 PM' }
+      },
+      PRIMARY: {
+        ENGLISH: { name: 'English (First Language)', code: 'PR-01', date: '02-03-2027', time: '10:00 AM - 12:30 PM' },
+        KANNADA: { name: 'Kannada (Second Language)', code: 'PR-02', date: '04-03-2027', time: '10:00 AM - 12:30 PM' },
+        SANSKRIT: { name: 'Sanskrit (Second Language)', code: 'PR-09', date: '04-03-2027', time: '10:00 AM - 12:30 PM' },
+        HINDI: { name: 'Hindi (Second Language)', code: 'PR-03', date: '04-03-2027', time: '10:00 AM - 12:30 PM' },
+        MATHEMATICS: { name: 'Mathematics', code: 'PR-04', date: '06-03-2027', time: '10:00 AM - 12:30 PM' },
+        EVS: { name: 'Environmental Studies (EVS)', code: 'PR-05', date: '09-03-2027', time: '10:00 AM - 12:30 PM' },
+        COMPUTER: { name: 'Computer Basics & GK', code: 'PR-06', date: '11-03-2027', time: '10:00 AM - 12:00 PM' }
+      },
+      HIGH_SCHOOL: {
+        ENGLISH: { name: 'English (First Language)', code: 'HS-01', date: '02-03-2027', time: '10:00 AM - 01:00 PM' },
+        KANNADA: { name: 'Kannada (Second Language)', code: 'HS-02', date: '04-03-2027', time: '10:00 AM - 01:00 PM' },
+        SANSKRIT: { name: 'Sanskrit (Second Language)', code: 'HS-09', date: '04-03-2027', time: '10:00 AM - 01:00 PM' },
+        HINDI: { name: 'Hindi (Third / Second Language)', code: 'HS-03', date: '06-03-2027', time: '10:00 AM - 01:00 PM' },
+        MATHEMATICS: { name: 'Mathematics', code: 'HS-04', date: '09-03-2027', time: '10:00 AM - 01:00 PM' },
+        SCIENCE: { name: 'Science & Technology', code: 'HS-05', date: '12-03-2027', time: '10:00 AM - 01:00 PM' },
+        SOCIAL_SCIENCE: { name: 'Social Science', code: 'HS-06', date: '15-03-2027', time: '10:00 AM - 01:00 PM' }
+      },
+      PUC: {
+        ENGLISH: { name: 'English (First Language)', code: '02', date: '02-03-2027', time: '10:15 AM - 01:30 PM' },
+        KANNADA: { name: 'Kannada (Second Language)', code: '01', date: '04-03-2027', time: '10:15 AM - 01:30 PM' },
+        SANSKRIT: { name: 'Sanskrit (Second Language)', code: '09', date: '04-03-2027', time: '10:15 AM - 01:30 PM' },
+        HINDI: { name: 'Hindi (Second Language)', code: '03', date: '04-03-2027', time: '10:15 AM - 01:30 PM' },
+        PHYSICS: { name: 'Physics', code: '33', date: '06-03-2027', time: '10:15 AM - 01:30 PM' },
+        CHEMISTRY: { name: 'Chemistry', code: '34', date: '09-03-2027', time: '10:15 AM - 01:30 PM' },
+        MATHEMATICS: { name: 'Mathematics', code: '35', date: '12-03-2027', time: '10:15 AM - 01:30 PM' },
+        BIOLOGY: { name: 'Biology', code: '36', date: '15-03-2027', time: '10:15 AM - 01:30 PM' },
+        COMPUTER_SCIENCE: { name: 'Computer Science', code: '41', date: '15-03-2027', time: '10:15 AM - 01:30 PM' }
+      }
     };
 
     let examConfig = {
+      institutionPreset: 'AUTO',
       collegeName: 'AKSHARA GLOBAL PU COLLEGE',
-      subtitle: 'Recognized by Dept. of Pre-University Education, Govt. of Karnataka',
+      subtitle: 'Recognized by Dept. of School Education & Literacy, Govt. of Karnataka',
       examTitle: 'ANNUAL / PREPARATORY EXAMINATION - 2026-27',
-      center: 'Akshara Global PU College Main Campus',
+      center: 'Akshara Global Campus (AGS & AGC)',
       customLogoUrl: null
     };
 
@@ -530,36 +619,102 @@
     }
 
     // =========================================================================
-    // INITIALIZATION
+    // CLASS NORMALIZATION & INSTITUTION / TIMETABLE MAPPING (AGS vs AGC)
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      renderScheduleEditor();
-      setupDragAndDrop();
-      // Load 4 initial sample students so the user immediately sees the live preview
-      loadInitialPreviewStudents();
-    });
+    function normalizeClassLabel(rawClass) {
+      if (!rawClass) return 'I PUC';
+      const cleaned = String(rawClass).trim().toUpperCase().replace(/\s+/g, ' ');
+      if (cleaned.includes('PRE') && cleaned.includes('KG')) return 'PRE-KG';
+      if (cleaned === 'LKG' || cleaned === 'L.K.G' || cleaned === 'LOWER KG') return 'LKG';
+      if (cleaned === 'UKG' || cleaned === 'U.K.G' || cleaned === 'UPPER KG') return 'UKG';
+      if (cleaned === 'KG' || cleaned === 'KINDERGARTEN') return 'UKG';
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-900 text-white border-emerald-500',
-        error: 'bg-rose-900 text-white border-rose-500',
-        info: 'bg-navy-900 text-white border-amber-400'
-      };
-      toast.className = `px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 3800);
+      // Match II PUC / 2nd PUC / 12th
+      if (/(^|\b)(II|2|2ND|SECOND|12|XII)\s*(PUC|PU|STD|GRADE|CLASS)?(\b|$)/.test(cleaned) && (cleaned.includes('PUC') || cleaned.includes('PU') || cleaned.includes('12') || cleaned.includes('XII'))) {
+        return 'II PUC';
+      }
+      // Match I PUC / 1st PUC / 11th
+      if (/(^|\b)(I|1|1ST|FIRST|11|XI)\s*(PUC|PU|STD|GRADE|CLASS)?(\b|$)/.test(cleaned) && (cleaned.includes('PUC') || cleaned.includes('PU') || cleaned.includes('11') || cleaned.includes('XI'))) {
+        return 'I PUC';
+      }
+
+      // Match Grade 1 to Grade X (10)
+      const gradeMap = [
+        { regex: /\b(GRADE|CLASS|STD)?\s*(10|X|10TH|TENTH)\b/, label: 'GRADE X' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(9|IX|9TH|NINTH)\b/, label: 'GRADE 9' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(8|VIII|8TH|EIGHTH)\b/, label: 'GRADE 8' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(7|VII|7TH|SEVENTH)\b/, label: 'GRADE 7' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(6|VI|6TH|SIXTH)\b/, label: 'GRADE 6' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(5|V|5TH|FIFTH)\b/, label: 'GRADE 5' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(4|IV|4TH|FOURTH)\b/, label: 'GRADE 4' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(3|III|3RD|THIRD)\b/, label: 'GRADE 3' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(2|II|2ND|SECOND)\b/, label: 'GRADE 2' },
+        { regex: /\b(GRADE|CLASS|STD)?\s*(1|I|1ST|FIRST)\b/, label: 'GRADE 1' }
+      ];
+      for (const item of gradeMap) {
+        if (item.regex.test(cleaned)) return item.label;
+      }
+      return cleaned;
     }
 
-    // =========================================================================
-    // SUBJECT MAPPING LOGIC (PCMB / PCMC + KANNADA / SANSKRIT)
-    // =========================================================================
+    function getClassStage(classLabel) {
+      const c = normalizeClassLabel(classLabel);
+      if (c === 'I PUC' || c === 'II PUC' || c.includes('PUC')) return 'PUC';
+      if (c === 'PRE-KG' || c === 'LKG' || c === 'UKG' || c.includes('KG')) return 'KG';
+      if (['GRADE 1', 'GRADE 2', 'GRADE 3', 'GRADE 4', 'GRADE 5'].includes(c)) return 'PRIMARY';
+      return 'HIGH_SCHOOL'; // Grade 6 to Grade X
+    }
+
+    function getInstitutionDetailsForStudent(student) {
+      const stage = getClassStage(student.classSection);
+      const isPUC = stage === 'PUC';
+
+      if (examConfig.institutionPreset === 'AGS') {
+        return {
+          code: 'AGS',
+          name: 'AKSHARA GLOBAL SCHOOL (AGS)',
+          subtitle: 'Kindergarten to Grade X • Recognized by Dept. of School Education, Govt. of Karnataka'
+        };
+      }
+      if (examConfig.institutionPreset === 'AGC') {
+        return {
+          code: 'AGC',
+          name: 'AKSHARA GLOBAL PU COLLEGE (AGC)',
+          subtitle: 'I & II PUC Science • Recognized by Dept. of Pre-University Education, Govt. of Karnataka'
+        };
+      }
+      if (examConfig.institutionPreset === 'CUSTOM') {
+        return {
+          code: isPUC ? 'AGC' : 'AGS',
+          name: examConfig.collegeName,
+          subtitle: examConfig.subtitle
+        };
+      }
+      // Default 'AUTO': Automatically set AGS for KG–Grade X and AGC for I & II PUC
+      if (isPUC) {
+        return {
+          code: 'AGC',
+          name: 'AKSHARA GLOBAL PU COLLEGE (AGC)',
+          subtitle: 'I & II PUC • Recognized by Dept. of Pre-University Education, Govt. of Karnataka'
+        };
+      }
+      return {
+        code: 'AGS',
+        name: 'AKSHARA GLOBAL SCHOOL (AGS)',
+        subtitle: 'Kindergarten to Grade X • Recognized by Dept. of School Education, Govt. of Karnataka'
+      };
+    }
+
+    function applyInstitutionPreset(val) {
+      examConfig.institutionPreset = val;
+      if (val === 'AGS') {
+        document.getElementById('cfg-college-name').value = 'AKSHARA GLOBAL SCHOOL (AGS)';
+      } else if (val === 'AGC') {
+        document.getElementById('cfg-college-name').value = 'AKSHARA GLOBAL PU COLLEGE (AGC)';
+      }
+      renderTickets();
+    }
+
     function parseExamDate(dateStr) {
       if (!dateStr) return Number.MAX_SAFE_INTEGER;
       const clean = String(dateStr).trim();
@@ -578,29 +733,42 @@
     }
 
     function getStudentSubjects(student) {
+      const stage = getClassStage(student.classSection);
+      const sched = stageSchedules[stage];
       const subjects = [];
-      // 1. First Language (Compulsory English)
-      subjects.push(subjectSchedule.ENGLISH);
-
-      // 2. Second Language (Kannada or Sanskrit)
       const lang = (student.language || 'KANNADA').toUpperCase().trim();
-      if (lang.includes('SANSKRIT')) {
-        subjects.push(subjectSchedule.SANSKRIT);
-      } else {
-        subjects.push(subjectSchedule.KANNADA);
-      }
 
-      // 3. Core Science Subjects (Physics, Chemistry, Mathematics)
-      subjects.push(subjectSchedule.PHYSICS);
-      subjects.push(subjectSchedule.CHEMISTRY);
-      subjects.push(subjectSchedule.MATHEMATICS);
-
-      // 4. Fourth Core Subject based on Combination (PCMB -> Biology, PCMC -> Computer Science)
-      const combo = (student.combination || 'PCMB').toUpperCase().trim();
-      if (combo === 'PCMC' || combo.includes('CS') || combo.includes('COMP')) {
-        subjects.push(subjectSchedule.COMPUTER_SCIENCE);
+      if (stage === 'KG') {
+        subjects.push(sched.ENGLISH, sched.NUMERACY, sched.EVS, sched.RHYMES);
+      } else if (stage === 'PRIMARY') {
+        subjects.push(sched.ENGLISH);
+        if (lang.includes('SANSKRIT')) subjects.push(sched.SANSKRIT);
+        else if (lang.includes('HINDI')) subjects.push(sched.HINDI);
+        else subjects.push(sched.KANNADA);
+        subjects.push(sched.MATHEMATICS, sched.EVS, sched.COMPUTER);
+      } else if (stage === 'HIGH_SCHOOL') {
+        subjects.push(sched.ENGLISH);
+        if (lang.includes('SANSKRIT')) subjects.push(sched.SANSKRIT);
+        else if (lang.includes('HINDI')) subjects.push(sched.HINDI);
+        else subjects.push(sched.KANNADA);
+        // Third language for Grade 6–X (Hindi if 2nd lang is Kannada/Sanskrit, else Kannada)
+        if (lang.includes('HINDI')) subjects.push(sched.KANNADA);
+        else subjects.push(sched.HINDI);
+        subjects.push(sched.MATHEMATICS, sched.SCIENCE, sched.SOCIAL_SCIENCE);
       } else {
-        subjects.push(subjectSchedule.BIOLOGY);
+        // I PUC & II PUC (PCMB / PCMC)
+        subjects.push(sched.ENGLISH);
+        if (lang.includes('SANSKRIT')) subjects.push(sched.SANSKRIT);
+        else if (lang.includes('HINDI')) subjects.push(sched.HINDI);
+        else subjects.push(sched.KANNADA);
+
+        subjects.push(sched.PHYSICS, sched.CHEMISTRY, sched.MATHEMATICS);
+        const combo = (student.combination || 'PCMB').toUpperCase().trim();
+        if (combo === 'PCMC' || combo.includes('CS') || combo.includes('COMP')) {
+          subjects.push(sched.COMPUTER_SCIENCE);
+        } else {
+          subjects.push(sched.BIOLOGY);
+        }
       }
 
       // Sort subjects chronologically by Exam Date
@@ -624,31 +792,33 @@
     }
 
     function renderScheduleEditor() {
+      const stage = document.getElementById('schedule-stage-select')?.value || 'PUC';
+      const activeSchedule = stageSchedules[stage];
       const tbody = document.getElementById('schedule-editor-body');
-      const sortedKeys = Object.keys(subjectSchedule).sort(
-        (a, b) => parseExamDate(subjectSchedule[a].date) - parseExamDate(subjectSchedule[b].date)
+      const sortedKeys = Object.keys(activeSchedule).sort(
+        (a, b) => parseExamDate(activeSchedule[a].date) - parseExamDate(activeSchedule[b].date)
       );
       tbody.innerHTML = sortedKeys.map(key => {
-        const sub = subjectSchedule[key];
+        const sub = activeSchedule[key];
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-2 font-medium text-slate-800">${sub.name}</td>
             <td class="p-2">
-              <input type="text" value="${sub.code}" onchange="updateSubjectField('${key}', 'code', this.value)" class="w-14 px-2 py-1 border border-slate-300 rounded text-center font-mono text-xs" />
+              <input type="text" value="${sub.code}" onchange="updateSubjectField('${stage}', '${key}', 'code', this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded text-center font-mono text-xs" />
             </td>
             <td class="p-2">
-              <input type="text" value="${sub.date}" onchange="updateSubjectField('${key}', 'date', this.value)" class="w-28 px-2 py-1 border border-slate-300 rounded text-xs" />
+              <input type="text" value="${sub.date}" onchange="updateSubjectField('${stage}', '${key}', 'date', this.value)" class="w-28 px-2 py-1 border border-slate-300 rounded text-xs" />
             </td>
             <td class="p-2">
-              <input type="text" value="${sub.time}" onchange="updateSubjectField('${key}', 'time', this.value)" class="w-44 px-2 py-1 border border-slate-300 rounded text-xs" />
+              <input type="text" value="${sub.time}" onchange="updateSubjectField('${stage}', '${key}', 'time', this.value)" class="w-44 px-2 py-1 border border-slate-300 rounded text-xs" />
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    function updateSubjectField(key, field, value) {
-      subjectSchedule[key][field] = value;
+    function updateSubjectField(stage, key, field, value) {
+      stageSchedules[stage][key][field] = value;
       if (field === 'date') {
         renderScheduleEditor();
       }
@@ -668,25 +838,40 @@
     // =========================================================================
     function downloadSampleExcel() {
       const sampleRows = [
-        { "Register / Roll No.": "26AGPU101", "SATS No": "192837465", "Student Name": "AARAV KULKARNI", "Father Name": "SURESH KULKARNI", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Kannada", "Photo URL": "" },
-        { "Register / Roll No.": "26AGPU102", "SATS No": "192837466", "Student Name": "ANANYA DESHPANDE", "Father Name": "PRAKASH DESHPANDE", "Class": "I PUC", "Combination": "PCMC", "Second Language": "Sanskrit", "Photo URL": "" },
-        { "Register / Roll No.": "26AGPU103", "SATS No": "192837467", "Student Name": "ROHAN GOWDA", "Father Name": "MANJUNATH GOWDA", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Kannada", "Photo URL": "" },
-        { "Register / Roll No.": "26AGPU104", "SATS No": "192837468", "Student Name": "PRIYANKA HEGDE", "Father Name": "GANESH HEGDE", "Class": "I PUC", "Combination": "PCMC", "Second Language": "Sanskrit", "Photo URL": "" },
-        { "Register / Roll No.": "26AGPU105", "SATS No": "192837469", "Student Name": "KARTHIK REDDY", "Father Name": "VENKATESH REDDY", "Class": "I PUC", "Combination": "PCMC", "Second Language": "Kannada", "Photo URL": "" },
-        { "Register / Roll No.": "26AGPU106", "SATS No": "192837470", "Student Name": "SNEHA PATIL", "Father Name": "BASAVARAJ PATIL", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Sanskrit", "Photo URL": "" },
-        { "Register / Roll No.": "26AGPU107", "SATS No": "192837471", "Student Name": "VIKRAM JOSHI", "Father Name": "ANAND JOSHI", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Sanskrit", "Photo URL": "" },
-        { "Register / Roll No.": "26AGPU108", "SATS No": "192837472", "Student Name": "DIVYA SHETTY", "Father Name": "RAMESH SHETTY", "Class": "I PUC", "Combination": "PCMC", "Second Language": "Kannada", "Photo URL": "" }
+        { "Register / Roll No.": "26AGS001", "SATS No": "192837401", "Student Name": "AARAV KULKARNI", "Father Name": "SURESH KULKARNI", "Class": "Pre-KG", "Combination": "", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGS002", "SATS No": "192837402", "Student Name": "DIYA SHARMA", "Father Name": "RAHUL SHARMA", "Class": "LKG", "Combination": "", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGS003", "SATS No": "192837403", "Student Name": "VIHAAN PATIL", "Father Name": "BASAVARAJ PATIL", "Class": "UKG", "Combination": "", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGS101", "SATS No": "192837411", "Student Name": "ANANYA RAO", "Father Name": "PRAKASH RAO", "Class": "Grade 1", "Combination": "", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGS501", "SATS No": "192837451", "Student Name": "ROHAN GOWDA", "Father Name": "MANJUNATH GOWDA", "Class": "Grade 5", "Combination": "", "Second Language": "Hindi", "Photo URL": "" },
+        { "Register / Roll No.": "26AGS801", "SATS No": "192837481", "Student Name": "PRIYANKA HEGDE", "Father Name": "GANESH HEGDE", "Class": "Grade 8", "Combination": "", "Second Language": "Sanskrit", "Photo URL": "" },
+        { "Register / Roll No.": "26AGS1001", "SATS No": "192837501", "Student Name": "KARTHIK REDDY", "Father Name": "VENKATESH REDDY", "Class": "Grade X", "Combination": "", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGC101", "SATS No": "192837601", "Student Name": "SNEHA DESHPANDE", "Father Name": "ANAND DESHPANDE", "Class": "I PUC", "Combination": "PCMB", "Second Language": "Kannada", "Photo URL": "" },
+        { "Register / Roll No.": "26AGC201", "SATS No": "192837701", "Student Name": "VIKRAM JOSHI", "Father Name": "RAMESH JOSHI", "Class": "II PUC", "Combination": "PCMC", "Second Language": "Sanskrit", "Photo URL": "" }
       ];
 
       const worksheet = XLSX.utils.json_to_sheet(sampleRows);
-      // Set column widths for neatness
       worksheet['!cols'] = [
-        { wch: 20 }, { wch: 15 }, { wch: 22 }, { wch: 22 }, { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 25 }
+        { wch: 20 }, { wch: 15 }, { wch: 22 }, { wch: 22 }, { wch: 14 }, { wch: 15 }, { wch: 18 }, { wch: 24 }
       ];
+
+      // Add a second reference sheet explaining allowed Class & Column formats
+      const guideRows = [
+        { "Column Header": "Register / Roll No.", "Required": "Yes", "Allowed Values / Examples": "e.g., 26AGS101, 26AGC201" },
+        { "Column Header": "SATS No", "Required": "Optional", "Allowed Values / Examples": "9-digit student SATS number (e.g., 192837401)" },
+        { "Column Header": "Student Name", "Required": "Yes", "Allowed Values / Examples": "Full name of candidate" },
+        { "Column Header": "Father Name", "Required": "Yes", "Allowed Values / Examples": "Father's or Guardian's full name" },
+        { "Column Header": "Class", "Required": "Yes", "Allowed Values / Examples": "Pre-KG, LKG, UKG, Grade 1, Grade 2, Grade 3, Grade 4, Grade 5, Grade 6, Grade 7, Grade 8, Grade 9, Grade X, I PUC, II PUC" },
+        { "Column Header": "Combination", "Required": "For I PUC & II PUC", "Allowed Values / Examples": "PCMB or PCMC (leave blank for KG to Grade X)" },
+        { "Column Header": "Second Language", "Required": "Yes", "Allowed Values / Examples": "Kannada, Sanskrit, or Hindi" }
+      ];
+      const guideSheet = XLSX.utils.json_to_sheet(guideRows);
+      guideSheet['!cols'] = [{ wch: 22 }, { wch: 18 }, { wch: 75 }];
+
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Students_Data");
-      XLSX.writeFile(workbook, "Akshara_Global_PU_HallTicket_Template.xlsx");
-      showToast("Sample Excel template downloaded! Fill up to 100+ rows and upload.", "success");
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Students_Upload");
+      XLSX.utils.book_append_sheet(workbook, guideSheet, "Instructions");
+      XLSX.writeFile(workbook, "Akshara_Global_AGS_AGC_Upload_Template.xlsx");
+      showToast("Downloaded AGS & AGC Upload Template (Pre-KG to Grade X, I PUC & II PUC)!", "success");
     }
 
     function setupDragAndDrop() {
@@ -734,25 +919,34 @@
             // Flexible column header matching (case-insensitive)
             const getVal = (keys) => {
               for (const k of Object.keys(row)) {
-                const norm = k.toLowerCase().replace(/[^a-z0-9]/g, '');
-                if (keys.includes(norm)) return String(row[k]).trim();
+                const normalizedKey = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (keys.includes(normalizedKey)) {
+                  return String(row[k]).trim();
+                }
               }
               return '';
             };
 
-            const regNo = getVal(['registerrollno', 'regno', 'registerno', 'registernumber', 'rollno', 'rollnumber', 'register', 'id', 'hallticketno']) || `26AGPU${String(idx + 1).padStart(3, '0')}`;
+            const regNo = getVal(['registerrollno', 'regno', 'registerno', 'registernumber', 'rollno', 'rollnumber', 'register', 'id', 'hallticketno']) || `26AG${String(idx + 1).padStart(3, '0')}`;
             const satsNo = getVal(['satsno', 'sats', 'satsnumber', 'satsid', 'stsno', 'sts']) || '—';
             const name = getVal(['studentname', 'name', 'fullname', 'candidatename']) || `STUDENT ${idx + 1}`;
             const father = getVal(['fathername', 'fathersname', 'parentname', 'guardianname']) || '—';
 
-            // Read Class column (or fallback to I PUC) without Section
-            const classSection = getVal(['class', 'classsection', 'classandsection', 'classsec', 'year', 'puc', 'grade']) || 'I PUC';
+            // Read & normalize Class from Excel (Pre-KG, LKG, UKG, Grade 1..Grade X, I PUC, II PUC)
+            const rawClass = getVal(['class', 'classsection', 'classandsection', 'classsec', 'year', 'puc', 'grade', 'std', 'standard']) || 'I PUC';
+            const classSection = normalizeClassLabel(rawClass);
+            const stage = getClassStage(classSection);
             
             let comboRaw = getVal(['combination', 'combo', 'stream', 'course']).toUpperCase();
-            const combination = comboRaw.includes('PCMC') || comboRaw.includes('CS') ? 'PCMC' : 'PCMB';
+            let combination = 'GENERAL';
+            if (stage === 'PUC') {
+              combination = comboRaw.includes('PCMC') || comboRaw.includes('CS') ? 'PCMC' : 'PCMB';
+            }
 
             let langRaw = getVal(['secondlanguage', 'language', '2ndlanguage', 'lang']).toUpperCase();
-            const language = langRaw.includes('SANSKRIT') || langRaw === 'SAN' ? 'SANSKRIT' : 'KANNADA';
+            let language = 'KANNADA';
+            if (langRaw.includes('SANSKRIT') || langRaw === 'SAN') language = 'SANSKRIT';
+            else if (langRaw.includes('HINDI') || langRaw === 'HIN') language = 'HINDI';
 
             const photo = getVal(['photourl', 'photo', 'image', 'avatar']);
 
@@ -762,7 +956,7 @@
               satsNo: satsNo.toUpperCase(),
               name: name.toUpperCase(),
               father: father.toUpperCase(),
-              classSection: classSection.toUpperCase(),
+              classSection,
               combination,
               language,
               photo
@@ -782,14 +976,15 @@
     }
 
     // =========================================================================
-    // DEMO DATA GENERATORS (INITIAL 4 & 100 BULK STUDENTS)
+    // DEMO DATA GENERATORS (INITIAL SAMPLE & 100 BULK STUDENTS ACROSS AGS & AGC)
     // =========================================================================
     function loadInitialPreviewStudents() {
       allStudents = [
-        { id: 1, regNo: '26AGPU001', satsNo: '192837461', name: 'AARAV KULKARNI', father: 'SURESH KULKARNI', classSection: 'I PUC', combination: 'PCMB', language: 'KANNADA', photo: '' },
-        { id: 2, regNo: '26AGPU002', satsNo: '192837462', name: 'ANANYA DESHPANDE', father: 'PRAKASH DESHPANDE', classSection: 'I PUC', combination: 'PCMC', language: 'SANSKRIT', photo: '' },
-        { id: 3, regNo: '26AGPU003', satsNo: '192837463', name: 'ROHAN GOWDA', father: 'MANJUNATH GOWDA', classSection: 'I PUC', combination: 'PCMB', language: 'SANSKRIT', photo: '' },
-        { id: 4, regNo: '26AGPU004', satsNo: '192837464', name: 'PRIYANKA HEGDE', father: 'GANESH HEGDE', classSection: 'I PUC', combination: 'PCMC', language: 'KANNADA', photo: '' }
+        { id: 1, regNo: '26AGS001', satsNo: '192837401', name: 'AARAV KULKARNI', father: 'SURESH KULKARNI', classSection: 'UKG', combination: 'GENERAL', language: 'KANNADA', photo: '' },
+        { id: 2, regNo: '26AGS502', satsNo: '192837452', name: 'ANANYA RAO', father: 'PRAKASH RAO', classSection: 'GRADE 5', combination: 'GENERAL', language: 'HINDI', photo: '' },
+        { id: 3, regNo: '26AGS1003', satsNo: '192837503', name: 'ROHAN GOWDA', father: 'MANJUNATH GOWDA', classSection: 'GRADE X', combination: 'GENERAL', language: 'SANSKRIT', photo: '' },
+        { id: 4, regNo: '26AGC101', satsNo: '192837601', name: 'PRIYANKA HEGDE', father: 'GANESH HEGDE', classSection: 'I PUC', combination: 'PCMB', language: 'KANNADA', photo: '' },
+        { id: 5, regNo: '26AGC201', satsNo: '192837701', name: 'VIKRAM JOSHI', father: 'RAMESH JOSHI', classSection: 'II PUC', combination: 'PCMC', language: 'SANSKRIT', photo: '' }
       ];
       applyFilters();
     }
@@ -810,22 +1005,31 @@
         "SURESH", "PRAKASH", "MANJUNATH", "GANESH", "VENKATESH", "BASAVARAJ", "ANAND", "RAMESH", "NAGARAJ", "SRINIVAS",
         "MAHESH", "SHANKAR", "RAGHAVENDRA", "SUBRAMANYA", "CHANDRASHEKHAR", "GIRISH", "HARISH", "JAGADISH", "KRISHNA", "MOHAN"
       ];
+      const allClasses = [
+        "PRE-KG", "LKG", "UKG",
+        "GRADE 1", "GRADE 2", "GRADE 3", "GRADE 4", "GRADE 5",
+        "GRADE 6", "GRADE 7", "GRADE 8", "GRADE 9", "GRADE X",
+        "I PUC", "II PUC"
+      ];
 
       const generated = [];
       for (let i = 1; i <= 100; i++) {
         const fName = firstNames[(i - 1) % firstNames.length];
         const lName = lastNames[(i * 3) % lastNames.length];
         const faName = fatherFirst[(i * 7) % fatherFirst.length];
-        const combo = i % 2 === 1 ? 'PCMB' : 'PCMC';
-        const lang = i % 3 === 0 ? 'SANSKRIT' : 'KANNADA';
+        const cls = allClasses[(i - 1) % allClasses.length];
+        const isPUC = cls === 'I PUC' || cls === 'II PUC';
+        const combo = isPUC ? (i % 2 === 1 ? 'PCMB' : 'PCMC') : 'GENERAL';
+        const lang = i % 3 === 0 ? 'SANSKRIT' : (i % 4 === 0 ? 'HINDI' : 'KANNADA');
+        const prefix = isPUC ? '26AGC' : '26AGS';
 
         generated.push({
           id: 1000 + i,
-          regNo: `26AGPU${String(i).padStart(3, '0')}`,
+          regNo: `${prefix}${String(i).padStart(3, '0')}`,
           satsNo: `${192837400 + i}`,
           name: `${fName} ${lName}`,
           father: `${faName} ${lName}`,
-          classSection: 'I PUC',
+          classSection: cls,
           combination: combo,
           language: lang,
           photo: ''
@@ -835,7 +1039,7 @@
       allStudents = generated;
       currentPage = 1;
       applyFilters();
-      showToast("Generated 100 Student Hall Tickets (PCMB & PCMC with Kannada & Sanskrit)!", "success");
+      showToast("Generated 100 Student Hall Tickets across AGS (Pre-KG to Grade X) & AGC (I & II PUC)!", "success");
     }
 
     function clearAllStudents() {
@@ -851,6 +1055,7 @@
     // =========================================================================
     function applyFilters() {
       const search = document.getElementById('search-input').value.toLowerCase().trim();
+      const classFilter = document.getElementById('filter-class').value;
       const comboFilter = document.getElementById('filter-combo').value;
       const langFilter = document.getElementById('filter-lang').value;
 
@@ -859,10 +1064,13 @@
           s.name.toLowerCase().includes(search) || 
           s.regNo.toLowerCase().includes(search) ||
           (s.satsNo && s.satsNo.toLowerCase().includes(search)) ||
+          s.classSection.toLowerCase().includes(search) ||
           s.father.toLowerCase().includes(search);
-        const matchesCombo = comboFilter === 'ALL' || s.combination === comboFilter;
+        const matchesClass = classFilter === 'ALL' || s.classSection === classFilter;
+        const matchesCombo = comboFilter === 'ALL' || 
+          (comboFilter === 'CBSE/STATE' ? s.combination === 'GENERAL' : s.combination === comboFilter);
         const matchesLang = langFilter === 'ALL' || s.language === langFilter;
-        return matchesSearch && matchesCombo && matchesLang;
+        return matchesSearch && matchesClass && matchesCombo && matchesLang;
       });
 
       currentPage = 1;
@@ -881,12 +1089,12 @@
 
     function updateStatsAndRender() {
       const total = allStudents.length;
-      const pcmbCount = allStudents.filter(s => s.combination === 'PCMB').length;
-      const pcmcCount = allStudents.filter(s => s.combination === 'PCMC').length;
+      const agcCount = allStudents.filter(s => getClassStage(s.classSection) === 'PUC').length;
+      const agsCount = total - agcCount;
 
       document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-pcmb').textContent = pcmbCount;
-      document.getElementById('stat-pcmc').textContent = pcmcCount;
+      document.getElementById('stat-ags').textContent = agsCount;
+      document.getElementById('stat-agc').textContent = agcCount;
       document.getElementById('header-count').textContent = filteredStudents.length;
       document.getElementById('filtered-count').textContent = filteredStudents.length;
 
@@ -937,6 +1145,8 @@
 
       container.innerHTML = studentsToRender.map((student) => {
         const subjects = getStudentSubjects(student);
+        const inst = getInstitutionDetailsForStudent(student);
+        const isPUC = getClassStage(student.classSection) === 'PUC';
         const actualIndex = allStudents.findIndex(s => s.id === student.id);
 
         return `
@@ -949,7 +1159,7 @@
                   <div class="w-40 h-40 opacity-80 mb-1">
                     ${getLogoMarkup()}
                   </div>
-                  <div class="font-serif font-black text-3xl tracking-widest text-navy-900 uppercase">AKSHARA GLOBAL PU COLLEGE</div>
+                  <div class="font-serif font-black text-2xl sm:text-3xl tracking-widest text-navy-900 uppercase text-center">${escapeHtml(inst.name)}</div>
                 </div>
               </div>
 
@@ -966,29 +1176,29 @@
                 </button>
               </div>
 
-              <!-- Official College Header -->
+              <!-- Official Institution Header -->
               <div class="relative z-10 border-b-2 border-navy-900 pb-3 flex items-center justify-between gap-4">
-                <!-- Official Akshara Global PU College Logo -->
+                <!-- Official Akshara Global Logo -->
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden">
                   ${getLogoMarkup()}
                 </div>
 
                 <div class="text-center flex-1">
                   <h2 class="ticket-header-title font-serif font-black text-lg sm:text-2xl text-navy-900 tracking-wide uppercase leading-tight">
-                    ${escapeHtml(examConfig.collegeName)}
+                    ${escapeHtml(inst.name)}
                   </h2>
                   <p class="text-[11px] sm:text-xs font-medium text-slate-600 mt-0.5">
-                    ${escapeHtml(examConfig.subtitle)}
+                    ${escapeHtml(inst.subtitle)}
                   </p>
                   <div class="inline-block mt-1.5 px-3 py-0.5 bg-navy-900 text-white text-[11px] sm:text-xs font-bold tracking-wider uppercase rounded">
                     ${escapeHtml(examConfig.examTitle)} — ADMISSION HALL TICKET
                   </div>
                 </div>
 
-                <!-- Right Side College Code Box -->
+                <!-- Right Side Class / Stream Box -->
                 <div class="hidden sm:flex flex-col items-center justify-center border border-slate-400 rounded px-2.5 py-1.5 bg-slate-50 text-center shrink-0">
-                  <span class="text-[9px] font-bold uppercase text-slate-500">Stream</span>
-                  <span class="text-sm font-black text-navy-900">${escapeHtml(student.combination)}</span>
+                  <span class="text-[9px] font-bold uppercase text-slate-500">${isPUC ? 'Stream' : 'Unit'}</span>
+                  <span class="text-sm font-black text-navy-900">${isPUC ? escapeHtml(student.combination) : escapeHtml(inst.code)}</span>
                   <span class="text-[9px] font-semibold text-amber-700">${escapeHtml(student.language)}</span>
                 </div>
               </div>
@@ -1160,12 +1370,19 @@
     // =========================================================================
     // MANUAL ADD / EDIT / DELETE STUDENT MODAL
     // =========================================================================
+    function onModalClassChange() {
+      const cls = document.getElementById('inp-class-sec').value;
+      const isPUC = getClassStage(cls) === 'PUC';
+      document.getElementById('inp-combo').value = isPUC ? 'PCMB' : 'GENERAL';
+    }
+
     function openAddStudentModal() {
       document.getElementById('modal-title').textContent = 'Add Student Hall Ticket';
       document.getElementById('edit-student-index').value = '-1';
       document.getElementById('student-form').reset();
-      document.getElementById('inp-regno').value = `26AGPU${String(allStudents.length + 1).padStart(3, '0')}`;
+      document.getElementById('inp-regno').value = `26AGC${String(allStudents.length + 1).padStart(3, '0')}`;
       document.getElementById('inp-class-sec').value = 'I PUC';
+      document.getElementById('inp-combo').value = 'PCMB';
       document.getElementById('student-modal').classList.remove('hidden');
       document.getElementById('student-modal').classList.add('flex');
     }
@@ -1177,10 +1394,10 @@
       document.getElementById('edit-student-index').value = index;
       document.getElementById('inp-regno').value = s.regNo;
       document.getElementById('inp-sats').value = s.satsNo === '—' ? '' : (s.satsNo || '');
-      document.getElementById('inp-class-sec').value = s.classSection;
+      document.getElementById('inp-class-sec').value = normalizeClassLabel(s.classSection);
       document.getElementById('inp-name').value = s.name;
       document.getElementById('inp-father').value = s.father;
-      document.getElementById('inp-combo').value = s.combination;
+      document.getElementById('inp-combo').value = s.combination || 'GENERAL';
       document.getElementById('inp-lang').value = s.language;
       document.getElementById('inp-photo').value = s.photo || '';
 
@@ -1196,14 +1413,18 @@
     function saveStudentForm(event) {
       event.preventDefault();
       const idx = parseInt(document.getElementById('edit-student-index').value, 10);
+      const normalizedClass = normalizeClassLabel(document.getElementById('inp-class-sec').value);
+      const isPUC = getClassStage(normalizedClass) === 'PUC';
+      const selectedCombo = document.getElementById('inp-combo').value;
+
       const studentObj = {
         id: idx >= 0 ? allStudents[idx].id : Date.now(),
         regNo: document.getElementById('inp-regno').value.trim().toUpperCase(),
         satsNo: document.getElementById('inp-sats').value.trim().toUpperCase() || '—',
-        classSection: document.getElementById('inp-class-sec').value.trim().toUpperCase() || 'I PUC',
+        classSection: normalizedClass,
         name: document.getElementById('inp-name').value.trim().toUpperCase(),
         father: document.getElementById('inp-father').value.trim().toUpperCase(),
-        combination: document.getElementById('inp-combo').value,
+        combination: isPUC ? (selectedCombo === 'GENERAL' ? 'PCMB' : selectedCombo) : 'GENERAL',
         language: document.getElementById('inp-lang').value,
         photo: document.getElementById('inp-photo').value.trim()
       };
@@ -1227,6 +1448,40 @@
         showToast(`Removed ${removed.name} (${removed.regNo}).`, "info");
       }
     }
+
+    // =========================================================================
+    // TOAST NOTIFICATIONS & BOOTSTRAP INITIALIZATION
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-800',
+        error: 'bg-rose-700 text-white border-rose-800',
+        info: 'bg-navy-900 text-white border-navy-950'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderScheduleEditor();
+      setupDragAndDrop();
+      loadInitialPreviewStudents();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
   </script>
 </body>
 </html>
